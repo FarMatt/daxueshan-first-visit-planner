@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d32">
+  <meta name="description" content="An interactive first-trip planner for Daxueshan National Forest Recreation Area, with source links and a travel-readiness checklist.">
+  <title>Daxueshan First-Visit Planner</title>
+  <style>
+    :root{--forest:#173d32;--forest2:#245c49;--moss:#dce9dc;--cream:#f7f6ef;--paper:#fffefa;--ink:#1d2925;--muted:#61716b;--line:#dce3db;--sun:#e6b65b;--warn:#fff3d4;--shadow:0 16px 44px #173d3212}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:#17634b;text-underline-offset:3px} a:hover{color:#103e31} button,input{font:inherit} button{cursor:pointer}
+    .topline{background:var(--forest);color:#eff5ed;text-align:center;padding:9px 16px;font-size:.88rem}.topline a{color:#f5cf7c}
+    header{background:var(--forest);color:white;padding:26px max(22px,calc((100% - 1120px)/2)) 54px;position:relative;overflow:hidden}
+    header:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff20;border-radius:50%;right:5%;top:-210px;box-shadow:0 0 0 42px #ffffff08,0 0 0 84px #ffffff05}
+    .brand{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:#c8dfcc;font-weight:800}.hero{max-width:740px;position:relative;z-index:1}
+    h1{font-size:clamp(2.15rem,5vw,4.2rem);line-height:1.06;letter-spacing:-.045em;margin:22px 0 14px}.hero p{max-width:650px;color:#e0ebe2;font-size:1.08rem;margin:0 0 25px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}.pill{display:inline-flex;align-items:center;gap:8px;background:#ffffff12;border:1px solid #ffffff44;color:white;padding:9px 14px;border-radius:999px;text-decoration:none;font-weight:650}.pill:hover{background:#ffffff20;color:white}
+    main{max-width:1120px;margin:-27px auto 60px;padding:0 20px;position:relative;z-index:2}.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
+    .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:24px;margin-bottom:20px}.panel h2{margin:0 0 7px;font-size:1.35rem;letter-spacing:-.02em}.eyebrow{color:var(--forest2);font-weight:800;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase}.intro{color:var(--muted);margin:0 0 20px}
+    .route-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.route-tab{border:1px solid var(--line);border-radius:999px;background:white;color:var(--forest);padding:9px 14px;font-weight:750}.route-tab[aria-selected="true"]{background:var(--forest);color:white;border-color:var(--forest)}
+    .route-card{background:#f3f7f1;border:1px solid #d9e6d8;border-radius:14px;padding:20px}.route-card h3{margin:0 0 12px;font-size:1.12rem}.route-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;counter-reset:step}.step{background:white;border:1px solid var(--line);border-radius:12px;padding:13px;min-height:106px;position:relative}.step:before{counter-increment:step;content:counter(step);display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--moss);color:var(--forest);font-weight:850;margin-bottom:8px}.step strong{display:block;font-size:.92rem}.step small{display:block;color:var(--muted);margin-top:3px}
+    .callout{margin-top:15px;padding:13px 15px;background:var(--warn);border-left:4px solid var(--sun);border-radius:8px;color:#57451f;font-size:.93rem}.route-source{display:flex;gap:12px;flex-wrap:wrap;margin-top:13px;font-size:.9rem}
+    .checklist{display:grid;gap:10px;margin-top:16px}.check-row{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}.check-row input{accent-color:var(--forest);width:19px;height:19px;margin:3px 0 0;flex:0 0 auto}.check-row span{flex:1}.check-row small{display:block;color:var(--muted);font-size:.84rem}.check-row.done span{text-decoration:line-through;color:#748079}
+    .progress-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem;margin-top:18px}.progress{height:10px;background:#e6ece5;border-radius:9px;overflow:hidden;margin-top:7px}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4b8a61,#b5cb76);border-radius:9px;transition:width .25s}
+    .quiz-question{border-top:1px solid var(--line);padding:16px 0 0;margin-top:16px}.quiz-question p{font-weight:700;margin:0 0 10px}.options{display:grid;gap:8px}.option{border:1px solid var(--line);background:white;text-align:left;border-radius:10px;padding:10px 12px;color:var(--ink)}.option:hover{border-color:var(--forest2);background:#f5f8f3}.option.correct{border-color:#468358;background:#edf7ed}.option.wrong{border-color:#c87860;background:#fff1ec}.feedback{min-height:25px;margin:8px 0 0;color:var(--forest2);font-size:.9rem}.quiz-reset,.clear-button{border:0;background:transparent;color:#17634b;text-decoration:underline;padding:6px 0;font-weight:700}
+    aside .panel{position:sticky;top:16px}.fact-list{list-style:none;padding:0;margin:12px 0 0}.fact-list li{padding:11px 0;border-bottom:1px solid var(--line)}.fact-list li:last-child{border:0}.fact-list strong{display:block}.fact-list span{color:var(--muted);font-size:.9rem}.source-list{padding-left:19px;margin:12px 0 0}.source-list li{margin:10px 0}.source-list small{display:block;color:var(--muted)}.source-note{font-size:.85rem;color:var(--muted);margin-top:14px}.footer{max-width:1120px;padding:0 20px 34px;margin:auto;color:var(--muted);font-size:.9rem}.footer-inner{border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,20px);opacity:0;background:var(--forest);color:white;padding:10px 16px;border-radius:999px;transition:.2s;pointer-events:none;z-index:5}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}aside .panel{position:static}.route-steps{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:500px){header{padding-bottom:46px}.panel{padding:19px}.route-steps{grid-template-columns:1fr 1fr}.step{min-height:94px;padding:11px}.hero-actions{gap:8px}.pill{font-size:.9rem}}
+    @media print{.topline,.hero-actions,.route-tabs,.quiz-reset,.clear-button,.toast{display:none!important}body{background:white}.panel{box-shadow:none;break-inside:avoid}main{margin-top:15px}.layout{grid-template-columns:1fr}aside .panel{position:static}}
+  </style>
+</head>
+<body>
+  <div class="topline">Mountain transport and park details can change. <a href="https://recreation.forest.gov.tw/EN/Forest/RA?typ_id=0300003" target="_blank" rel="noopener">Verify with the official park page before you go ↗</a></div>
+  <header>
+    <div class="hero">
+      <div class="brand">Daxueshan · First visit field guide</div>
+      <h1>Make your mountain day feel less like guesswork.</h1>
+      <p>Compare public-transport routes, work through a practical checklist, and test what you learned before planning a first visit to Daxueshan.</p>
+      <div class="hero-actions"><a class="pill" href="#routes">Explore routes <span aria-hidden="true">↓</span></a><a class="pill" href="#checklist">Start my checklist <span aria-hidden="true">✓</span></a></div>
+    </div>
+  </header>
+  <main>
+    <div class="layout">
+      <div>
+        <section class="panel" id="routes" aria-labelledby="route-title">
+          <div class="eyebrow">01 · Choose a starting point</div>
+          <h2 id="route-title">How could I get there?</h2>
+          <p class="intro">The Wiki records two public-transport approaches. Select one to see the route steps. Confirm service dates and the return journey with the operator.</p>
+          <div class="route-tabs" role="tablist" aria-label="Starting point">
+            <button class="route-tab" id="tab-hsr" role="tab" aria-selected="true" aria-controls="route-hsr">From Taichung HSR</button>
+            <button class="route-tab" id="tab-fengyuan" role="tab" aria-selected="false" aria-controls="route-fengyuan" tabindex="-1">From Fengyuan</button>
+          </div>
+          <div class="route-card" id="route-hsr" role="tabpanel" aria-labelledby="tab-hsr">
+            <h3>Taichung HSR → Daxueshan</h3>
+            <div class="route-steps">
+              <div class="step"><strong>Start at HSR</strong><small>Taichung station</small></div>
+              <div class="step"><strong>Take bus 153</strong><small>Travel toward Dongshi</small></div>
+              <div class="step"><strong>Transfer at Dongshi</strong><small>Check the bus 252 service day</small></div>
+              <div class="step"><strong>Reach the park</strong><small>Confirm the return connection too</small></div>
+            </div>
+            <div class="callout"><strong>Before you leave:</strong> the park describes bus 252 as a weekend service. Verify its current operating days and last return trip.</div>
+            <div class="route-source">Sources: <a href="https://recreation.forest.gov.tw/EN/Forest/RA?typ_id=0300003" target="_blank" rel="noopener">Official park overview (S02)</a> <a href="https://recreation.forest.gov.tw/EN/Trail/RT?tr_id=049" target="_blank" rel="noopener">Official trails page (S03)</a></div>
+          </div>
+          <div class="route-card" id="route-fengyuan" role="tabpanel" aria-labelledby="tab-fengyuan" hidden>
+            <h3>Fengyuan → Daxueshan</h3>
+            <div class="route-steps">
+              <div class="step"><strong>Start at Fengyuan</strong><small>Train station area</small></div>
+              <div class="step"><strong>Choose a connection</strong><small>Shuttle 889 or local bus</small></div>
+              <div class="step"><strong>Connect at Dongshi</strong><small>Check bus 252 service day</small></div>
+              <div class="step"><strong>Reach the park</strong><small>Check seat rules and return trip</small></div>
+            </div>
+            <div class="callout"><strong>Reservation note:</strong> the park page and shuttle page describe the reservation area differently. Check the current route details with the shuttle operator before booking.</div>
+            <div class="route-source">Sources: <a href="https://recreation.forest.gov.tw/EN/Forest/RA?typ_id=0300003" target="_blank" rel="noopener">Official park overview (S02)</a> <a href="https://www.taiwantrip.com.tw/Frontend/Route/Select_P?RouteID=R0110" target="_blank" rel="noopener">Taiwan Tourist Shuttle route (S04)</a> <a href="https://www.taiwantrip.com.tw/Frontend/Bustime/TimeTable/R0110" target="_blank" rel="noopener">Live timetable (S04)</a></div>
+          </div>
+        </section>
+
+        <section class="panel" id="checklist" aria-labelledby="check-title">
+          <div class="eyebrow">02 · Get trip-ready</div>
+          <h2 id="check-title">My first-visit checklist</h2>
+          <p class="intro">Tick off what you have checked. Your progress is saved in this browser on this device.</p>
+          <div class="checklist" id="check-items">
+            <label class="check-row"><input type="checkbox" data-key="hours"><span><strong>Confirm hours and entry details</strong><small>Check current park hours, visitor-center hours, admission, and parking with the official park page.</small></span></label>
+            <label class="check-row"><input type="checkbox" data-key="transport"><span><strong>Check the date-specific transport plan</strong><small>Verify operating days, timetable, fare, reservation scope, and the last return connection.</small></span></label>
+            <label class="check-row"><input type="checkbox" data-key="access"><span><strong>Check road and trail notices</strong><small>Mountain roads can be foggy; rain can make surfaces slippery. Look for current access and trail updates.</small></span></label>
+            <label class="check-row"><input type="checkbox" data-key="weather"><span><strong>Check the weather and pack for the conditions</strong><small>Use an official forecast and leave time for mountain travel.</small></span></label>
+            <label class="check-row"><input type="checkbox" data-key="backup"><span><strong>Save a backup plan</strong><small>Keep the operator and park contact links handy in case transport or access changes.</small></span></label>
+          </div>
+          <div class="progress-meta"><span>Readiness progress</span><strong id="progress-label">0 of 5 checked</strong></div><div class="progress" role="progressbar" aria-label="Checklist progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><i id="progress-bar"></i></div>
+          <button class="clear-button" id="reset-checklist" type="button">Reset my checklist</button>
+        </section>
+
+        <section class="panel" id="quiz" aria-labelledby="quiz-title">
+          <div class="eyebrow">03 · Quick knowledge check</div>
+          <h2 id="quiz-title">Ready to plan?</h2>
+          <p class="intro">Try these three questions using the guide above. The goal is to remember what to verify, not memorize a timetable.</p>
+          <div id="quiz-questions"></div>
+          <p class="progress-meta"><span>Quiz score</span><strong id="quiz-score">0 of 3</strong></p>
+          <button class="quiz-reset" id="reset-quiz" type="button">Try the quiz again</button>
+        </section>
+      </div>
+
+      <aside>
+        <section class="panel" aria-labelledby="verify-title">
+          <div class="eyebrow">Keep this in mind</div><h2 id="verify-title">What to verify</h2>
+          <ul class="fact-list">
+            <li><strong>Hours and fees</strong><span>Use the current official park page.</span></li>
+            <li><strong>Bus times and seats</strong><span>Check the live timetable and reservation rules.</span></li>
+            <li><strong>Road and trail conditions</strong><span>Mountain weather and access can change.</span></li>
+          </ul>
+          <div class="source-note">This is an educational planning aid, not a live transport, booking, or emergency service.</div>
+        </section>
+        <section class="panel" aria-labelledby="sources-title">
+          <div class="eyebrow">Evidence behind the guide</div><h2 id="sources-title">Official sources</h2>
+          <ul class="source-list">
+            <li><a href="https://recreation.forest.gov.tw/EN/Forest/RA?typ_id=0300003" target="_blank" rel="noopener">Dasyueshan recreation-area overview</a><small>Forestry and Nature Conservation Agency · S02</small></li>
+            <li><a href="https://recreation.forest.gov.tw/EN/Trail/RT?tr_id=049" target="_blank" rel="noopener">Dasyueshan trail group</a><small>Forestry and Nature Conservation Agency · S03</small></li>
+            <li><a href="https://www.taiwantrip.com.tw/Frontend/Bustime/TimeTable/R0110" target="_blank" rel="noopener">Dasyueshan Line timetable</a><small>Taiwan Tourist Shuttle · S04</small></li>
+            <li><a href="https://www.taiwantrip.com.tw/Frontend/Route/Select_P?RouteID=R0110" target="_blank" rel="noopener">Dasyueshan Line route details</a><small>Taiwan Tourist Shuttle · S04</small></li>
+            <li><a href="https://www.taichung.travel/en/experience/natural" target="_blank" rel="noopener">Nature and Ecology</a><small>Taichung Tourism and Travel Bureau · S05</small></li>
+          </ul>
+          <div class="source-note">Route summary also informed by the <a href="https://taiwanoutdoors.com/hiking/national-forests/daxueshan-national-forest/" target="_blank" rel="noopener">Taiwan Outdoors Daxueshan guide (S01)</a>.</div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <footer class="footer"><div class="footer-inner"><span>Made for first-time visitors · Daxueshan, Taichung</span><span>Sources checked for this learning project: November 22, 2026 · <a href="https://farmatt.github.io/daxueshanwiki/" target="_blank" rel="noopener">Open the companion Wiki</a></span></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const tabs=[...document.querySelectorAll('.route-tab')];
+    function showRoute(tab){tabs.forEach(t=>{const active=t===tab;t.setAttribute('aria-selected',String(active));t.tabIndex=active?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!active;});}
+    tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>showRoute(tab));tab.addEventListener('keydown',e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();const next=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];showRoute(next);next.focus();}})});
+    const checks=[...document.querySelectorAll('#check-items input')], bar=document.getElementById('progress-bar'), label=document.getElementById('progress-label'), progress=document.querySelector('.progress');
+    function updateChecklist(){let count=0;checks.forEach(input=>{const saved=localStorage.getItem('dx-plan-'+input.dataset.key)==='true';input.checked=saved;input.closest('.check-row').classList.toggle('done',saved);if(saved)count++;});label.textContent=`${count} of ${checks.length} checked`;bar.style.width=`${count/checks.length*100}%`;progress.setAttribute('aria-valuenow',count);}
+    checks.forEach(input=>input.addEventListener('change',()=>{localStorage.setItem('dx-plan-'+input.dataset.key,input.checked);updateChecklist();}));
+    document.getElementById('reset-checklist').addEventListener('click',()=>{checks.forEach(i=>localStorage.removeItem('dx-plan-'+i.dataset.key));updateChecklist();notify('Checklist cleared. Start fresh whenever you like.');});updateChecklist();
+    const questions=[
+      {q:'Which item is important to verify for your exact travel date?',opts:['The live bus timetable and return trip','The height of every tree','A fixed schedule from this page'],a:0,why:'Correct. Timetables and return services can change.'},
+      {q:'What should you do about the different 889 reservation descriptions?',opts:['Assume no reservation is needed','Check the current rule with the shuttle operator','Use an old screenshot'],a:1,why:'Correct. The park and shuttle pages describe the reservation scope differently.'},
+      {q:'Why check road and trail notices before a mountain visit?',opts:['Fog, rain, or access conditions can change the plan','The route never changes','Only to choose a souvenir'],a:0,why:'Correct. Mountain weather and access conditions need a current check.'}
+    ];let score=0,answered=new Set();
+    function renderQuiz(){score=0;answered.clear();const host=document.getElementById('quiz-questions');host.replaceChildren();questions.forEach((item,qi)=>{const box=document.createElement('div');box.className='quiz-question';const q=document.createElement('p');q.textContent=`${qi+1}. ${item.q}`;box.append(q);const opts=document.createElement('div');opts.className='options';const feedback=document.createElement('div');feedback.className='feedback';feedback.setAttribute('aria-live','polite');item.opts.forEach((text,oi)=>{const b=document.createElement('button');b.type='button';b.className='option';b.textContent=text;b.addEventListener('click',()=>{if(answered.has(qi))return;answered.add(qi);if(oi===item.a){score++;b.classList.add('correct');feedback.textContent=item.why;}else{b.classList.add('wrong');feedback.textContent=`Not quite. ${item.why}`;opts.children[item.a].classList.add('correct');}document.getElementById('quiz-score').textContent=`${score} of 3`;[...opts.children].forEach(x=>x.disabled=true);});opts.append(b);});box.append(opts,feedback);host.append(box);});document.getElementById('quiz-score').textContent='0 of 3';}
+    document.getElementById('reset-quiz').addEventListener('click',renderQuiz);renderQuiz();
+    let timer;function notify(text){const t=document.getElementById('toast');t.textContent=text;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2400);}
+  </script>
+</body>
+</html>
